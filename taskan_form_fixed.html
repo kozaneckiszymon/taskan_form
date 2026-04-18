@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>TASKAN</title>
+<style>
+body { font-family: Arial; text-align: center; padding: 20px; background:#f5f6fa;}
+input, textarea { width: 90%; padding: 15px; margin: 10px; font-size: 18px; border-radius:10px; border:1px solid #ccc;}
+button { width: 95%; padding: 20px; font-size: 22px; margin: 10px; border: none; border-radius: 12px; }
+.btn-green { background: #2ecc71; color: white; }
+.btn-blue { background: #3498db; color: white; }
+h2 { margin-bottom:20px;}
+</style>
+</head>
+
+<body>
+
+<h2>TASKAN – Obsługa naczep</h2>
+
+<form id="form">
+
+<input type="hidden" id="typ" name="typ">
+
+<input placeholder="Auto (np. PGN449LW)" id="auto" required>
+<input placeholder="Nr rej. naczepy" id="naczepa" required>
+
+<input type="date" id="data" required>
+<input type="time" id="godzina" required>
+
+<input placeholder="Kierowca (opcjonalnie)" id="kierowca">
+
+<textarea placeholder="Uwagi" id="uwagi"></textarea>
+
+<button type="button" class="btn-green" onclick="send('ZOSTAWIENIE')">
+🚛 ZOSTAWIAM NACZEPĘ
+</button>
+
+<button type="button" class="btn-blue" onclick="send('POBRANIE')">
+🔑 POBIERAM NACZEPĘ
+</button>
+
+</form>
+
+<script>
+document.getElementById("data").valueAsDate = new Date();
+
+function send(type) {
+    const payload = {
+        typ: type,
+        auto: document.getElementById("auto").value.toUpperCase().replace(/\s/g,''),
+        naczepa: document.getElementById("naczepa").value.toUpperCase().replace(/\s/g,''),
+        data: document.getElementById("data").value,
+        godzina: document.getElementById("godzina").value,
+        kierowca: document.getElementById("kierowca").value,
+        uwagi: document.getElementById("uwagi").value
+    };
+
+    fetch("https://n8n.srv1183541.hstgr.cloud/webhook/taskan-form", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.text())
+    .then(res => {
+        alert("Zapisano!");
+        location.reload();
+    })
+    .catch(err => alert("Błąd wysyłki"));
+}
+</script>
+
+</body>
+</html>
